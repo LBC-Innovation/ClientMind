@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Mind · LBC</title>
+<style>
+:root{--bg:#f7f6f2;--panel:#fff;--ink:#1f1f1d;--ink2:#5f5e5a;--ink3:#8a8984;--line:#e7e5df;--line2:#d3d1c7;--hover:#efede7;--sel:#e6e4dd;
+--teal:#1D9E75;--teal-d:#0F6E56;--teal-l:#5DCAA5;--teal-bg:#E1F5EE;--teal-t:#085041;--amber-bg:#FAEEDA;--amber-t:#854F0B;--red-bg:#FCEBEB;--red-t:#A32D2D;--gray:#888780;
+--serif:Georgia,"Iowan Old Style","Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line2);border-radius:7px;padding:6px 12px;cursor:pointer}
+button:hover{background:var(--hover)}
+button.primary{background:var(--teal-d);border-color:var(--teal-d);color:#fff;font-weight:500}
+button.primary:hover{background:#0b5a46}
+button.ghost{border-color:transparent;background:transparent}
+button.ghost:hover{background:var(--hover)}
+button.link{border:none;background:none;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line2);border-radius:6px;padding:5px 8px;background:#fff}
+textarea{width:100%;min-height:80px;resize:vertical}
+input[type=number]{width:96px;font-family:var(--mono);text-align:right}
+input[type=checkbox]{accent-color:var(--teal-d)}
+input[type=range]{accent-color:var(--teal-d)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.nav{background:var(--panel);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:4px 10px 16px;display:flex;align-items:baseline;gap:8px}
+.brand b{font-family:var(--serif);font-size:20px;font-weight:400}
+.brand span{font-size:11px;color:var(--ink3)}
+.nl{display:block;width:100%;text-align:left;border:none;background:transparent;padding:6px 10px;border-radius:7px;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer}
+.nl:hover{background:var(--hover)}
+.nl.on{background:var(--sel);font-weight:500}
+.nl small{display:block;font-size:11px;color:var(--ink3);font-weight:400}
+.nh{font-size:11px;color:var(--ink3);padding:14px 10px 4px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--ink2)}
+.crumb a{color:var(--ink2);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.page{padding:24px 28px 60px;max-width:1180px}
+.eyebrow{font-size:12px;color:var(--ink3)}
+.claim{font-family:var(--serif);font-size:24px;line-height:1.4;margin:6px 0 18px;max-width:820px}
+.claim .hl{color:var(--teal-d)}
+.sec{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+.sh{font-size:13px;color:var(--ink2);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.sh .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.k{font-size:12px;color:var(--ink2)}
+.kv{font-family:var(--mono);font-size:22px;font-weight:500;margin-top:2px}
+.kv.big{font-family:var(--serif);font-weight:400;font-size:34px}
+.note{font-size:12px;color:var(--ink3)}
+.mono{font-family:var(--mono)}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--sel);color:var(--ink2);white-space:nowrap}
+.pill.teal{background:var(--teal-bg);color:var(--teal-t)}
+.pill.amber{background:var(--amber-bg);color:var(--amber-t)}
+.pill.red{background:var(--red-bg);color:var(--red-t)}
+.pill.out{background:transparent;border:1px solid var(--line2)}
+.tag{font-size:11px;color:var(--ink3);white-space:nowrap}
+.verify{font-size:10px;letter-spacing:.04em;color:var(--amber-t);background:var(--amber-bg);padding:1px 6px;border-radius:4px;margin-left:6px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;font-size:12px;color:var(--ink3);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--hover)}
+.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.bar{display:flex;height:10px;gap:2px}
+.bar div{border-radius:2px}
+.banner{display:flex;align-items:center;gap:12px;background:var(--amber-bg);color:var(--amber-t);padding:10px 14px;border-radius:8px;margin-bottom:18px;font-size:13px}
+.banner .sp{flex:1}
+.modebar{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.modebar button{border:none;border-radius:0;padding:5px 12px;font-size:13px}
+.modebar button.on{background:var(--sel);font-weight:500}
+.sp{flex:1}
+.lane{position:relative;height:34px;border-bottom:1px solid var(--line)}
+.blk{position:absolute;top:11px;height:12px;border-radius:2px;transition:opacity .2s}
+.lmin{position:absolute;top:9px;font-size:11px;font-family:var(--mono);color:var(--ink3);white-space:nowrap}
+.wh{position:absolute;top:17px;border-top:1px dashed var(--line2)}
+.wv{position:absolute;top:-17px;height:34px;border-left:1px dashed var(--line2)}
+.llab{height:34px;border-bottom:1px solid var(--line);padding:3px 10px 0 0;overflow:hidden}
+.llab .a{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:15px}
+.llab .b{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:14px}
+.ph{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);visibility:hidden}
+.modal-bg{position:fixed;inset:0;background:rgba(20,20,18,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:var(--panel);border-radius:12px;padding:20px 22px;width:min(520px,92vw);max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-weight:500;font-size:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.field input,.field select{width:100%}
+.err{color:var(--red-t);font-size:12px;margin-top:4px}
+.stagebar{display:flex;gap:3px;margin-top:6px}
+.stagebar div{flex:1;text-align:center;font-size:11px;padding:6px 4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--ink2)}
+.stagebar div b{display:block;font-family:var(--mono);font-size:18px;font-weight:500;color:var(--ink)}
+.empty{color:var(--ink3);font-size:13px;padding:10px 0}
+.foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line)}
+body.present .nav,body.present .top .ctl,body.present .internal{display:none!important}
+body.present .app{grid-template-columns:minmax(0,1fr)}
+body.present .page{max-width:1100px;margin:0 auto}
+body.present .claim{font-size:28px}
+.exitp{display:none}
+body.present .exitp{display:inline-block}
+.timeline-item{display:grid;grid-template-columns:96px 120px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ed-list textarea{min-height:110px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav"></nav>
+  <div class="main"><div class="top" id="top"></div><div class="page" id="page"></div></div>
+</div>
+<div id="modal"></div>
+<script>
+"use strict";
+const KEY="clientmind-poc-v1";
+const TODAY="2026-12-11";
+const ME="You";
+const STAGES=["Prospect","Pitching","Proposal sent","Discovery","Build","Live","Paused"];
+const PHASES=["Not scoped","Idea","Planned","Discovery","Build","Pilot","Live","Paused"];
+const STATUSES=["Not explored","Idea","Estimate","Modeled"];
+const ENGAGED=["Discovery","Build","Live"];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sig=x=>Number(Number(x).toPrecision(2)).toLocaleString();
+const money=x=>{if(!isFinite(x))return"—";const a=Math.abs(x),s=x<0?"−$":"$";return a>=1000?s+sig(a/1000)+"k":s+Math.round(a).toLocaleString()};
+const fmtDate=d=>{const [y,m,dd]=d.split("-");return new Date(+y,+m-1,+dd).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
+const monthLabel=(start,i)=>{const [y,m]=start.split("-").map(Number);const d=new Date(y,m-1+i,1);return d.toLocaleDateString("en-US",{month:"short",year:"2-digit"})};
+const monthKey=(start,i)=>{const [y,m]=start.split("-").map(Number);const d=new Date(y,m-1+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const I=(k,label,v,unit,src,verify)=>({k,label,v,unit,src,verify:!!verify});
+
+/* ---------- value models ---------- */
+const MODELS={
+ vet_phones:i=>[{label:"Profit from new callers won back",type:"cash",amt:50*i.lost*i.win/100*i.cv*i.margin/100},{label:"Front desk time on routine calls",type:"time",amt:50*i.calls*5.5*3*i.ai/100/60*i.rate},{label:"Boarding records handled for staff",type:"time",amt:50*i.rec*11/60*i.rate}],
+ vet_sick:i=>[{label:"Staff time per sick visit",type:"time",amt:50*i.v*25/60*i.rate},{label:"Doctor charting and results time",type:"time",amt:50*i.v*12/60*i.doc}],
+ vet_rem:i=>[{label:"Extra visits booked from reminders",type:"cash",amt:12*i.rem*i.lift/100*i.visit*i.margin/100},{label:"Staff time on reminder calls",type:"time",amt:50*i.hrs*i.rate}],
+ vet_rx:i=>[{label:"Preventive sales kept at the practice",type:"cash",amt:i.clients*i.spend*i.recap/100*i.margin/100}],
+ vet_mk:i=>[{label:"Campaign sales",type:"cash",amt:i.n*i.reach*i.conv/100*i.sale*i.margin/100}],
+ auto_appr:i=>{const h=i.inc*i.mins/60*i.days*52/12;return[{label:"Billable labour recovered from idle lifts",type:"cash",amt:h*12*i.rate*i.rec/100},{label:"Extra work approved on the spot",type:"cash",amt:52*i.jobs*i.lift/100*i.ticket*i.margin/100}]},
+ auto_decl:i=>[{label:"Deferred work that comes back",type:"cash",amt:12*i.def*i.lift/100*i.ticket*i.margin/100}],
+ acct_found:i=>[{label:"Staff time saved with approved AI tools",type:"time",amt:50*i.staff*i.hrs*i.rate}],
+ acct_intake:i=>[{label:"Admin time opening, renaming and filing",type:"time",amt:(i.sw*i.sd+(50-i.sw)*i.od)*i.min/60*i.rate*i.auto/100}],
+ acct_missing:i=>[{label:"Chasing missing documents",type:"time",amt:i.clients*i.chases*i.min/60*i.rate*i.cut/100},{label:"Peak-season accountant hours",type:"time",amt:i.acc*i.peak*i.weeks*i.rate}],
+ acct_portal:i=>[{label:"Less email handling once clients use the portal",type:"time",amt:i.clients*i.adopt/100*i.mins/60*i.rate}],
+ acct_qbo:i=>[{label:"Data entry into QuickBooks",type:"time",amt:i.docs*i.min/60*i.rate*i.auto/100}],
+ custom:i=>[{label:"Staff time saved",type:"time",amt:50*i.hrs*i.rate},{label:"New revenue",type:"cash",amt:12*i.rev}],
+ none:()=>[]
+};
+
+/* ---------- process timelines (templates) ---------- */
+const hm=(base)=>x=>{const m=Math.round(x*60)+base*60;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.round(m%60)).padStart(2,"0")};
+const FLOWS={
+ vet_phones:{axis:6,ticks:[0,2,4,6].map(h=>[h,hm(7.5)(h)]),clock:x=>"Friday, "+hm(7.5)(x),todayTitle:"Today",aiTitle:"Staff answer first, AI agent takes the overflow",run:"Run the morning",
+  T:[["New client calls, on hold, hangs up","Front desk busy","Phone",2,"a",0.25,0,"2 min · lost"],["Owner asks for boarding records","Front desk","Phone",3,"b",0.33],["Finds records in Neo, emails the kennel","Front desk","Neo, in a lull",8,"b",2.62],["Owner calls: did they arrive?","Front desk","Phone",3,"b",1.067],["Refill request call","Front desk","Phone",3,"c",0.5],["Doctor approves refill","Doctor","Neo",2,"c",2.95],["Calls owner: ready for pickup","Front desk","Phone",3,"c",0.967]],
+  A:[["Staff busy, AI agent answers, books visit","AI","Partner agent, set up by LBC",3,"a",0.25,0,"3 min · booked"],["Recognizes caller, takes records request","AI","Partner agent",2,"b",0.33],["Staff check records, approve in console","Front desk","LBC console",1,"b",0.5,1],["Records emailed to kennel, owner texted","AI","Partner agent and Vello",0.5,"b",0.02],["Takes refill request into the queue","AI","Partner agent",2,"c",0.5],["Doctor approves refill in console","Doctor","LBC console",1,"c",1,1],["Owner texted: ready for pickup","AI","Vello",0.5,"c",0.02]],
+  stamp:(T,A)=>({row:3,off:70,at:A.th.b,text:"At the kennel "+(T.th.b-A.th.b).toFixed(1)+" hours sooner."})},
+ vet_sick:{axis:28.5,ticks:[0,1,2,3].map(d=>[d*9.5,d==3?"3 working days":"Day "+(d+1)]),clock:x=>"Day "+(Math.floor(x/9.5)+1)+", "+hm(7.5)(x%9.5),todayTitle:"Today",aiTitle:"With AI added to IDEXX Neo",run:"Run one visit",
+  T:[["Calls back after hold, books visit","Front desk","Phone",6,"x",1],["Exam, draws blood","Doctor","Neo",20,"x",5],["Sends to IDEXX lab, keys charges","Tech","Neo",8,"x",0],["Writes notes at end of day","Doctor","Neo",12,"x",2.8],["Reviews results between appointments","Doctor","Neo",5,"x",3.93],["Calls owner, phone tag","Tech","Phone",10,"x",2.5],["Owner calls back, books recheck","Front desk","Phone",5,"x",4.25]],
+  A:[["AI agent answers, books in Neo","AI","Partner agent",0.5,"x",0],["Exam, approves AI-drafted SOAP note","Doctor","AI-Assisted Notes, built into Neo",22,"x",6.09],["Orders IDEXX lab from Neo","Tech","Built into Neo; auto-charges to verify",3,"x",0],["Results in, AI drafts owner message","AI","LBC builds",0.5,"x",2.98,1],["Approves results message in console","Doctor","LBC console",3,"x",0.5,1],["Texts owner, who books recheck by link","Tech","Vello",1,"x",0.25]],
+  stamp:(T,A)=>({row:0,off:12,at:A.end,text:"Plan in hand "+((T.end-A.end)/9.5).toFixed(1)+" days sooner."})},
+ auto_appr:{axis:9,ticks:[0,3,6,9].map(h=>[h,hm(8)(h)]),clock:x=>"Tuesday, "+hm(8)(x),todayTitle:"Today",aiTitle:"With status texts and an approval page",run:"Run the day",
+  T:[["Mechanic finds worn brakes, takes photos","Mechanic","Phone camera",10,"x",1],["Kayla calls, leaves a voicemail","Front desk","Phone",3,"x",0.2],["Car waits on the lift; she calls again","Front desk","Phone",3,"x",1],["Customer calls back at lunch, unsure","Customer","Phone, no photos",6,"x",1.8],["Car rolled out to free the bay","Mechanic","Unpaid labour",45,"x",0],["Back on a lift later, brakes done","Mechanic","",60,"x",1.2]],
+  A:[["Mechanic adds photos and notes to the job","Mechanic","Approval page",10,"x",1],["Text with photos and prices goes out","System","SMS and approval page",0.5,"x",0],["Customer approves brakes, declines wipers","Customer","Approval page, in a meeting",2,"x",0.6],["Mechanic notified, work resumes","Mechanic","Shop notification",60,"x",0.05]],
+  stamp:(T,A)=>({row:0,off:12,at:A.end,text:"Off the lift "+(T.end-A.end).toFixed(1)+" hours sooner."})},
+ acct_missing:{axis:240,ticks:[0,80,160,240].map(h=>[h,h==240?"30 working days":"Day "+(h/8+1)]),clock:x=>"Day "+(Math.floor(x/8)+1),todayTitle:"Today",aiTitle:"With intake automation and reminders",run:"Run one client file",
+  T:[["Client emails 6 of 7 documents","Client","Email",5,"x",4],["Admin opens, renames and files them","Admin","Email and folders",15,"x",16],["Accountant finds the Dec statement missing","Accountant","QuickBooks",20,"x",144],["Admin emails the client","Admin","Email",10,"x",8],["Chases again by phone","Admin","Phone",15,"x",40],["Statement finally arrives","Client","Email",5,"x",24]],
+  A:[["Client emails 6 of 7 documents","Client","Email",5,"x",4],["Auto-filed; checklist flags the Dec statement","AI","Email intake automation",0.5,"x",0],["Friendly reminder lists what's missing","AI","Reminders in the firm's voice",0.5,"x",8],["Second reminder as the deadline nears","AI","Reminders",0.5,"x",32],["Statement arrives; file complete","Client","Email",5,"x",16],["Accountant reviews the extracted data","Accountant","Human review",20,"x",8,1]],
+  stamp:(T,A)=>({row:0,off:12,at:A.end,text:"File complete "+Math.round((T.end-A.end)/8)+" working days sooner."})}
+};
+
+/* ---------- workflow templates ---------- */
+const TPL={
+ vet:[
+  {name:"Front desk phones",status:"Modeled",model:"vet_phones",flow:"vet_phones",tool:300,billable:true,start:1,
+   head:"On the Friday before a holiday, new callers hang up on hold and boarding-records requests wait until the afternoon. Staff answer first, and a partner AI agent takes the overflow and after-hours calls.",
+   today:["About 2.5 new callers lost a week","Records reach the kennel by 11:45","No answer after 5 or on Sundays"],ai:["About 1 lost a week","Records reach the kennel by 08:25","The AI agent answers after hours"],
+   steps:[["Staff answer first; overflow goes to the AI agent","Partner agent, set up by LBC"],["Callers recognized by phone number","Partner agent"],["Records and refills approved in one console","LBC console"],["Owner texted when it's done","Vello, IDEXX add-on"]],
+   safe:["A person answers first; callers can press 1 to wait for one","Records go out only after staff approve them","Refills need a doctor's approval","Card payments go by text link, never through the AI"],
+   inputs:[I("calls","Routine calls a day",80,"n","Estimate, confirm from call logs",1),I("ai","Calls the AI agent takes",40,"%","Overflow and after hours, confirm in a pilot",1),I("rec","Boarding-records requests a week",15,"n","Estimate, peaks before holidays"),I("lost","New callers lost a week",2.5,"n","Practice manager's guess (role-play)",1),I("win","Lost callers the AI wins back",60,"%","Estimate"),I("cv","First-year value of a new client",600,"$","Practice manager: $500 to $700 a dog"),I("margin","Profit on that revenue",50,"%","Estimate, confirm with the practice",1),I("rate","Staff cost an hour, loaded",21,"$","Estimate")]},
+  {name:"Sick visits and exam room",status:"Modeled",model:"vet_sick",flow:"vet_sick",tool:249,billable:true,start:1,
+   head:"A sick visit with bloodwork takes 2.2 days from first call to a plan in hand, and both doctors chart after closing. AI-Assisted Notes in Neo and an approved results message cut it to 1.1 days.",
+   today:["2.2 days to a plan","12 minutes of charting after close per visit","Phone tag over results"],ai:["1.1 days to a plan","Notes approved in the exam room","Results texted once a doctor approves"],
+   steps:[["AI drafts the SOAP note during the exam","AI-Assisted Notes, built into Neo"],["Lab ordered from Neo","Built into Neo; auto-charges to verify"],["AI drafts the results message","LBC builds"],["Doctor approves; owner gets a text","LBC console and Vello"]],
+   safe:["The doctor approves every AI-drafted note","The doctor approves every results message before it goes out"],
+   inputs:[I("v","Sick visits with bloodwork a week",30,"n","Estimate, confirm from Neo reports",1),I("rate","Staff cost an hour, loaded",21,"$","Estimate"),I("doc","Value of a doctor hour",150,"$","Estimate: revenue per appointment hour",1)]},
+  {name:"Reminders and recalls",status:"Estimate",model:"vet_rem",tool:0,billable:false,start:2,
+   head:"Vaccine and wellness reminders come from Neo, and nobody chases the ones that get ignored. Vello sends them by text and email with a link to book online.",
+   today:["Reminder cards and calls","Overdue pets aren't chased","Booking by phone only"],ai:["Text and email with a booking link","A second nudge to overdue pets","Owners book online from the live calendar"],
+   steps:[["Reminders sent from Neo records","Vello, IDEXX add-on"],["Online booking from the live Neo calendar","Vello"],["Overdue list for staff to call","LBC console"]],
+   safe:["Owners can opt out of texts"],
+   inputs:[I("rem","Reminders sent a month",250,"n","Estimate, confirm from Neo",1),I("lift","Extra share that book",5,"%","Estimate; IDEXX claims fewer no-shows, unverified",1),I("visit","Average wellness visit",120,"$","Estimate"),I("margin","Profit on that revenue",50,"%","Estimate"),I("hrs","Staff hours a week on reminder calls",3,"h","Estimate"),I("rate","Staff cost an hour, loaded",21,"$","Estimate")]},
+  {name:"Refills and home delivery",status:"Idea",model:"vet_rx",tool:0,billable:false,start:4,
+   head:"Flea, tick and heartworm refills drift to cheaper online stores. An online pharmacy connected to Neo, with autoship, keeps that revenue at the practice.",
+   today:["Refills by phone","Clients buy preventives online"],ai:["A practice-branded online store","Autoship with reminders"],
+   steps:[["Online store linked to Neo","Vetsource, a listed Neo partner"],["Refill approvals in the console","LBC console"]],
+   safe:["Prescription items still need a doctor's approval"],
+   inputs:[I("clients","Clients buying preventives elsewhere",250,"n","Guess, confirm",1),I("spend","Their yearly preventive spend",180,"$","Estimate"),I("recap","Share brought back",30,"%","Estimate"),I("margin","Margin on preventives",35,"%","Estimate, confirm",1)]},
+  {name:"Seasonal campaigns",status:"Idea",model:"vet_mk",tool:0,billable:true,start:6,
+   head:"Friendly, well-timed reminders for flea and tick season and for services clients don't use yet, with a coupon that beats the online price.",
+   today:["No campaigns"],ai:["Seasonal messages to the right pets","Coupons with a buy link"],
+   steps:[["Segments built from Neo records","Vello or partner"],["Campaigns drafted by LBC, approved by the practice","LBC"]],
+   safe:["The practice approves every campaign before it goes out"],
+   inputs:[I("n","Campaigns a year",4,"n","Proposal"),I("reach","Clients reached each time",800,"n","Estimate"),I("conv","Share who buy",3,"%","Estimate"),I("sale","Average sale",60,"$","Estimate"),I("margin","Margin",40,"%","Estimate",1)]},
+  {name:"Estimates and billing",status:"Not explored",model:"none",tool:0,billable:false,start:0,
+   head:"Not explored yet. Worth a conversation: estimates for dental and surgery, and payment plans. CareCredit is a listed Neo partner.",today:[],ai:[],steps:[],safe:[],inputs:[]}],
+ auto:[
+  {name:"Repair tracker and digital approvals",status:"Modeled",model:"auto_appr",flow:"auto_appr",tool:75,billable:true,start:2,
+   head:"Cars sit on lifts while Kayla chases customers who are in meetings. A pizza-tracker style status text with photos and prices lets them approve each repair from their phone, and the mechanic gets straight back to work.",
+   today:["About 3 cars a day stuck waiting, 45 minutes each","Voicemails and callbacks","Customers doubt work they can't see"],ai:["Approval from a phone in minutes","Branded status texts at each stage","Photos of the worn part, priced item by item"],
+   steps:[["Status texts at each stage: received, in the bay, inspected, awaiting approval","SMS provider, client-owned"],["Live status page from the link in the text","Hosted page, LBC builds"],["Approval page: photos, description and price; approve or decline each item","LBC builds"],["Mechanic and front desk notified instantly","LBC builds"],["Every approval and decline logged with a timestamp","Shop system, API to verify"]],
+   safe:["SMS consent collected at drop-off","Unique, expiring links that show only that customer's job","Customers who don't answer still get a call from the front desk"],
+   inputs:[I("inc","Cars waiting on a lift a day",3,"n","Tony (discovery)"),I("mins","Minutes lost each time",45,"min","Tony (discovery)"),I("days","Days open a week",5.5,"n","Tony (discovery)"),I("rate","Labour rate an hour",140,"$","Tony (discovery)"),I("rec","Lost time recovered",50,"%","Success threshold Tony accepted"),I("jobs","Extra jobs recommended a week",16,"n","Baseline, 2 weeks (sample)"),I("lift","Extra share approved",10,"%","Estimate"),I("ticket","Average extra job",300,"$","Estimate",1),I("margin","Margin on that work",50,"%","Estimate",1)]},
+  {name:"Declined-work follow-up",status:"Estimate",model:"auto_decl",tool:0,billable:true,start:4,
+   head:"When customers defer extra work, about half never come back. Automatic, well-timed reminders with the original photos bring more of them back.",
+   today:["Deferred work forgotten","About half never return"],ai:["Reminder with the original photos","Book from the text"],
+   steps:[["Reminders for deferred repairs","LBC builds, uses the same SMS"],["Book the repair from the reminder","Shop system, API to verify"]],
+   safe:["Customers can opt out"],
+   inputs:[I("def","Deferred jobs a month",30,"n","Baseline (sample)"),I("lift","Extra share that return",15,"%","Estimate"),I("ticket","Average deferred job",300,"$","Estimate"),I("margin","Margin",50,"%","Estimate")]}],
+ acct:[
+  {name:"Secure AI foundation",status:"Modeled",model:"acct_found",tool:180,billable:false,start:2,
+   head:"Staff already use free chatbots on client work, with no visibility. Banning AI would push it onto personal phones, so the firm gets approved, controlled tools, a short staff policy and a trust document for clients who ask.",
+   today:["Shadow AI on free tools","No policy","No answer when clients ask about AI"],ai:["A business AI plan for all 6 staff","A one-page AI use policy","A client-facing AI trust document"],
+   steps:[["Business AI plan for 6 seats; free tools retired","Client-owned subscription"],["AI use policy for staff","LBC drafts, Janet approves"],["Client trust document","LBC drafts, Janet approves"]],
+   safe:["Business data excluded from model training (verify plan terms)","Admin controls and retention settings checked"],
+   inputs:[I("staff","Staff on the plan",6,"n","Discovery"),I("hrs","Hours a week saved each",2,"h","Estimate"),I("rate","Average staff cost an hour",45,"$","Estimate")]},
+  {name:"Email intake automation",status:"Modeled",model:"acct_intake",tool:50,billable:true,start:3,
+   head:"Admins open every email, download attachments, work out the client, rename and file each document. The automation identifies the client from the sender, classifies each document and files it with a standard name.",
+   today:["Every email opened by hand","Files renamed and filed manually","Low-confidence items mixed in with the rest"],ai:["Client identified from the sender","W-2, 1099, statements and receipts classified","Filed in the client's folder with a standard name"],
+   steps:[["Watch the documents inbox","Email platform, to verify"],["Identify client from sender","Client list mapping"],["Classify and rename each attachment","LBC builds"],["File to the client folder","Drive, OneDrive or SharePoint, to verify"],["Low-confidence documents to a review queue","LBC builds"]],
+   safe:["Least-privilege access to the inbox and folders","Low-confidence documents go to a person","Shared or multiple sender addresses get manual mapping rules"],
+   inputs:[I("sw","Tax-season weeks",16,"n","Discovery"),I("sd","Documents a week in season",400,"n","Estimate, baseline needed",1),I("od","Documents a week off season",100,"n","Estimate"),I("min","Minutes to sort each",3,"min","Estimate"),I("rate","Admin cost an hour",28,"$","Estimate"),I("auto","Share filed automatically",80,"%","Target")]},
+  {name:"Missing documents and reminders",status:"Modeled",model:"acct_missing",flow:"acct_missing",tool:0,billable:true,start:3,
+   head:"Missing documents, like a December bank statement, are found weeks late and chased by hand, which drives 70-hour weeks from January to April. A checklist per client updates as files arrive, and reminders in the firm's friendly voice do the chasing.",
+   today:["The missing list lives in accountants' heads","Found weeks later","Manual chasing"],ai:["A checklist per client, updated as files arrive","Reminders listing exactly what's missing","Staff can pause reminders for any client"],
+   steps:[["Required-document checklist per client","LBC builds"],["Outstanding report by client","LBC builds"],["Scheduled reminders, more often near deadlines","LBC builds, firm approves wording"],["Accountant reviews all extracted data","Human review"]],
+   safe:["Nothing goes into a return unchecked","Reminders paused per client by staff","Reminder wording approved by the firm"],
+   inputs:[I("clients","Clients",300,"n","Discovery"),I("chases","Chases per client a season",4,"n","Estimate",1),I("min","Minutes per chase",10,"min","Estimate"),I("rate","Accountant cost an hour",60,"$","Estimate"),I("cut","Chasing removed",60,"%","Estimate"),I("acc","Accountants",4,"n","Discovery"),I("peak","Peak hours cut a week each",5,"h","Estimate"),I("weeks","Peak weeks",16,"n","Discovery")]},
+  {name:"Client portal restructure",status:"Idea",model:"acct_portal",tool:0,billable:true,start:11,
+   head:"Next season: required-document upload slots for each client in the portal, and a new-year message explaining that email is the less secure option.",
+   today:["Portal mostly unused"],ai:["Upload slots per required document","Clients nudged to the portal"],
+   steps:[["Required-document slots per client","Portal vendor, to verify"],["New-year client message","LBC drafts"]],safe:[],
+   inputs:[I("clients","Clients",300,"n","Discovery"),I("adopt","Clients who switch to the portal",50,"%","Estimate"),I("mins","Minutes saved per client a year",60,"min","Estimate"),I("rate","Admin cost an hour",28,"$","Estimate")]},
+  {name:"QuickBooks data extraction",status:"Idea",model:"acct_qbo",tool:0,billable:true,start:12,
+   head:"Next season: numbers read from documents go into QuickBooks or tax software, always reviewed by an accountant first.",
+   today:["Accountants key every number"],ai:["Extracted, then reviewed"],
+   steps:[["Read documents with OCR","LBC builds"],["Push to QuickBooks Online","QuickBooks API"]],safe:["Accountant review before anything is used"],
+   inputs:[I("docs","Documents keyed a year",6000,"n","Estimate",1),I("min","Minutes each",2,"min","Estimate"),I("rate","Accountant cost an hour",60,"$","Estimate"),I("auto","Share automated",60,"%","Estimate")]}],
+ blank:[]
+};
+const CUSTOM_WF={name:"New workflow",status:"Idea",model:"custom",tool:0,billable:true,start:3,head:"Describe the problem in the client's words, then what changes.",today:[],ai:[],steps:[],safe:[],
+ inputs:[I("hrs","Staff hours saved a week",5,"h","Estimate"),I("rate","Staff cost an hour",30,"$","Estimate"),I("rev","New revenue a month",0,"$","Estimate")]};
+function mkWf(t,extra){return Object.assign(clone(t),{id:uid(),inScope:t.status!=="Not explored",phase:"Planned",metrics:[],measured:{},notes:""},extra||{})}
+
+/* ---------- seed data ---------- */
+function seed(){
+ const sharp={id:"sharp",name:"Sharp Animal Hospital",industry:"Veterinary clinic",location:"Phenix City, AL",software:"IDEXX Neo",owner:"You",contact:"Practice manager; Dr. Sharp decides",
+  stage:"Pitching",health:"On track",next:"Confirm call volume from phone logs before the proposal",mode:"pitch",
+  settings:{realize:80,disc:10,countTime:false,start:"2027-01"},fees:{oneTime:500,perAuto:500},
+  workflows:TPL.vet.map(t=>mkWf(t,{phase:t.status==="Not explored"?"Not scoped":"Planned"})),
+  facts:[["Family-owned, serving Phenix City for 35+ years; formerly Caldwell Animal Hospital","Website"],["Dr. Sharp and Dr. Patton; reviews praise the front desk by name","Reviews"],["Open 7:30 to 5 weekdays and Saturday mornings; closed Sundays","Website"],["Welcoming new clients, who join by phone or a form; no online booking","Website"],["Runs IDEXX Neo, which already includes AI-Assisted Notes","Discovery, IDEXX"],["Phones peak at opening, lunch and on Fridays","Role-play, to confirm"]],
+  items:[{t:"Real call volume and hang-ups from the phone logs",v:1},{t:"Which partner AI agent books into Neo and lets the console act on requests?",v:1},{t:"Is AI-Assisted Notes switched on? Have the doctors tried it?",v:0},{t:"Do lab orders add charges automatically?",v:1},{t:"Vello price, and do they already have it?",v:1},{t:"Value of a doctor hour and margins on preventives",v:0}].map(x=>({id:uid(),text:x.t,verify:!!x.v,done:false,answer:""})),
+  log:[{d:"2026-12-08",who:"You",kind:"note",text:"Researched IDEXX Neo: AI-Assisted Notes and Vello cover most of the plan"},{d:"2026-12-09",who:"James",kind:"note",text:"Role-play with the practice manager: phones are the pain she feels first"},{d:"2026-12-09",who:"You",kind:"version",text:"Saved v1: first draft from the Neo research and role-play"}],versions:[]};
+ sharp.workflows[0].phase="Planned";
+
+ const tony={id:"tony",name:"Tony's Auto Repair",industry:"Auto repair shop",location:"(location to confirm)",software:"Shop system, confirmed at kickoff (sample)",owner:"James",contact:"Tony (owner); his wife does the books",
+  stage:"Live",health:"On track",next:"Move declined-work follow-up up to January",mode:"engagement",
+  settings:{realize:80,disc:10,countTime:false,start:"2026-10"},fees:{oneTime:500,perAuto:500},
+  workflows:TPL.auto.map(t=>mkWf(t)),
+  facts:[["5 mechanics and 1 front desk (Kayla)","Discovery"],["Mechanics already photograph problems on their phones","Discovery"],["$140 an hour labour; about 3 cars a day stuck waiting about 45 minutes","Discovery"],["Most customers drop off in the morning and ignore unknown numbers","Discovery"],["Customers say yes faster when they see the worn part","Discovery"],["Tony's wife does the books and wants to see the numbers","Discovery"]],
+  items:[{t:"Which shop management software, and does it have an API?",v:1,d:1,a:"Confirmed at kickoff; it has an API (sample)"},{t:"Who takes the photos and writes descriptions?",v:0,d:1,a:"Mechanics take photos; front desk writes descriptions (sample)"},{t:"Are prices standardized enough to auto-fill the approval page?",v:0,d:1,a:"No. Mechanics enter prices (see v2)"},{t:"Texting consent requirements, with the client's counsel",v:1,d:0},{t:"Texting tool cost and timeline (left unanswered in discovery)",v:0,d:1,a:"About $75 a month, client-owned; live in 4 weeks (sample)"}].map(x=>({id:uid(),text:x.t,verify:!!x.v,done:!!x.d,answer:x.a||""})),
+  log:[{d:"2026-10-02",who:"James",kind:"version",text:"Saved v1: pitch for repair tracker and approvals"},{d:"2026-10-06",who:"James",kind:"status",text:"Stage: Proposal sent → Discovery. Tony signed"},{d:"2026-10-20",who:"James",kind:"milestone",text:"Baseline done: 3.1 cars a day waiting, 16 extra jobs recommended a week (sample)"},{d:"2026-10-28",who:"James",kind:"version",text:"Saved v2: price auto-fill dropped; extra jobs a week 20 → 16 from baseline"},{d:"2026-11-03",who:"James",kind:"status",text:"Repair tracker and digital approvals: Build → Live"},{d:"2026-11-24",who:"James",kind:"note",text:"14 deferred jobs in November; propose moving follow-up to January"}],versions:[]};
+ const ta=tony.workflows[0];ta.phase="Live";
+ ta.metrics=[{name:"Cars waiting on a lift a day",unit:"",base:3.1,target:1.5,better:"down",act:{"2026-11":1.8,"2026-12":1.3}},{name:"Minutes lost per incident",unit:"min",base:45,target:25,better:"down",act:{"2026-11":31,"2026-12":26}},{name:"Minutes from text to approval",unit:"min",base:150,target:45,better:"down",act:{"2026-11":42,"2026-12":33}},{name:"Extra work approved",unit:"%",base:52,target:65,better:"up",act:{"2026-11":61,"2026-12":64}}];
+ ta.measured={"2026-11":3200,"2026-12":3900};ta.notes="December is partial (to the 11th), scaled to a month.";
+ tony.workflows[1].phase="Planned";
+
+ const janet={id:"janet",name:"Janet's Accounting",industry:"Accounting firm",location:"Franklin",software:"QuickBooks Online; client portal (vendor to confirm)",owner:"James",contact:"Janet (owner)",
+  stage:"Build",health:"At risk",next:"Get email platform access; tax season starts in 3 weeks",mode:"engagement",
+  settings:{realize:80,disc:10,countTime:true,start:"2026-11"},fees:{oneTime:500,perAuto:500},
+  workflows:TPL.acct.map(t=>mkWf(t)),
+  facts:[["4 accountants, 2 admins, about 300 small-business clients","Discovery"],["QuickBooks Online; a client portal clients mostly ignore","Discovery"],["Documents arrive by email as photos, PDFs and paper","Discovery"],["Staff use free chatbots for client emails: shadow AI","Discovery"],["70-hour weeks from January to April","Discovery"],["Some clients have been with the firm 20 years; reminders must sound friendly","Discovery"]],
+  items:[{t:"Email platform: Microsoft 365 or Google Workspace?",v:1},{t:"File storage platform for client folders",v:0},{t:"Client portal vendor and integration options",v:1},{t:"Required-document list per client type",v:0},{t:"Who approves reminder wording?",v:0},{t:"Are email sorting and reminders one automation or two?",v:0,d:1,a:"Two automations, $1,000 a month (see v2)"},{t:"AI plan: Team or Enterprise terms, training defaults, seats, price",v:1},{t:"Tax-preparer data-security obligations, such as a written security plan",v:1}].map(x=>({id:uid(),text:x.t,verify:!!x.v,done:!!x.d,answer:x.a||""})),
+  log:[{d:"2026-11-10",who:"James",kind:"version",text:"Saved v1: phase 0 foundation and phase 1 intake"},{d:"2026-11-14",who:"James",kind:"status",text:"Stage: Proposal sent → Discovery"},{d:"2026-11-25",who:"James",kind:"version",text:"Saved v2: Team plan instead of Enterprise; reminders billed as a second automation"},{d:"2026-12-02",who:"James",kind:"status",text:"Secure AI foundation: Build → Live. 6 of 6 staff on the approved plan"},{d:"2026-12-09",who:"James",kind:"status",text:"Health: On track → At risk. Email platform access still pending"}],versions:[]};
+ const jw=janet.workflows;jw[0].phase="Live";jw[0].metrics=[{name:"Staff on approved AI tools",unit:"",base:0,target:6,better:"up",act:{"2026-12":6}}];
+ jw[1].phase="Build";jw[1].metrics=[{name:"Admin hours a week sorting email",unit:"h",base:22,target:6,better:"down",act:{}}];
+ jw[2].phase="Build";jw[2].metrics=[{name:"Chase emails and calls a week",unit:"",base:60,target:20,better:"down",act:{}},{name:"Days to complete a client file",unit:"",base:38,target:21,better:"down",act:{}},{name:"Accountant hours a week in peak season",unit:"h",base:70,target:55,better:"down",act:{}}];
+ jw[0].measured={"2026-12":2100};
+
+ /* versions */
+ const snap=c=>JSON.stringify({workflows:c.workflows,fees:c.fees,settings:c.settings});
+ sharp.versions=[{v:1,d:"2026-12-09",who:"You",note:"First draft from the Neo research and role-play",snap:snap(sharp)}];
+ const t1=clone(tony);t1.workflows[0].inputs.find(x=>x.k==="jobs").v=20;t1.workflows[0].phase="Planned";t1.workflows[0].steps.splice(2,0,["Prices auto-filled from the shop's price list","Shop system"]);
+ tony.versions=[{v:1,d:"2026-10-02",who:"James",note:"Pitch: repair tracker and digital approvals",snap:snap(t1)},{v:2,d:"2026-10-28",who:"James",note:"Price auto-fill dropped; extra jobs a week 20 → 16 from the baseline",snap:snap(tony)}];
+ const j1=clone(janet);j1.workflows[0].tool=400;j1.workflows[2].billable=false;
+ janet.versions=[{v:1,d:"2026-11-10",who:"James",note:"Proposal: phase 0 foundation and phase 1 intake",snap:snap(j1)},{v:2,d:"2026-11-25",who:"James",note:"Team plan instead of Enterprise; reminders billed as a second automation",snap:snap(janet)}];
+ return{clients:[janet,sharp,tony]};
+}
+
+/* ---------- state ---------- */
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.clients)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const UI={editing:null,timer:null};
+const client=id=>S.clients.find(c=>c.id===id);
+function log(c,kind,text){c.log.push({d:TODAY,who:ME,kind,text})}
+
+/* ---------- calculations ---------- */
+function wfLines(w){if(w.status==="Not explored")return[];const inp={};w.inputs.forEach(x=>inp[x.k]=+x.v);try{return(MODELS[w.model]||MODELS.none)(inp)}catch(e){return[]}}
+function wfVal(w){const L=wfLines(w);return{lines:L,cash:L.filter(l=>l.type==="cash").reduce((a,l)=>a+l.amt,0),time:L.filter(l=>l.type==="time").reduce((a,l)=>a+l.amt,0)}}
+function live(c){return c.workflows.filter(w=>w.inScope&&w.status!=="Not explored"&&w.start>0)}
+function flows(c){const L=live(c),R=c.settings.realize/100,f=[-c.fees.oneTime];
+ for(let m=1;m<=36;m++){let v=0;L.forEach(w=>{const x=wfVal(w),r=m<w.start?0:Math.min(1,(m-w.start+1)/2);v+=r*(x.cash+(c.settings.countTime?x.time:0))*R/12;if(m>=w.start){v-=+w.tool;if(w.billable)v-=c.fees.perAuto}});f.push(v)}return f}
+const npv=(f,r)=>f.reduce((a,x,i)=>a+x/Math.pow(1+r,i),0);
+function irr(f){if(npv(f,0)<=0)return null;let lo=0,hi=3;if(npv(f,hi)>0)return Infinity;for(let i=0;i<90;i++){const m=(lo+hi)/2;npv(f,m)>0?lo=m:hi=m}return Math.pow(1+lo,12)-1}
+function summary(c){const f=flows(c),mr=Math.pow(1+c.settings.disc/100,1/12)-1;let cum=0,pb=null;f.forEach((x,i)=>{cum+=x;if(pb===null&&i>0&&cum>=0)pb=i});
+ const L=live(c),R=c.settings.realize/100;const cash=L.reduce((a,w)=>a+wfVal(w).cash,0)*R,time=L.reduce((a,w)=>a+wfVal(w).time,0)*R;
+ const auto=L.filter(w=>w.billable).length;
+ return{f,y1:f.slice(0,13).reduce((a,x)=>a+x,0),npv:npv(f,mr),irr:irr(f),pb,cash,time,auto,lbcMonthly:auto*c.fees.perAuto,tools:L.reduce((a,w)=>a+(+w.tool),0)}}
+const irrText=I=>I===null?"none":(I===Infinity||I>10)?"over 1,000%":Math.round(I*100)+"%";
+function lbcSigned(c){if(!ENGAGED.includes(c.stage))return 0;return c.workflows.filter(w=>w.billable&&["Build","Pilot","Live"].includes(w.phase)).length*c.fees.perAuto}
+function measuredMonths(c){const m={};c.workflows.forEach(w=>Object.entries(w.measured||{}).forEach(([k,v])=>m[k]=(m[k]||0)+(+v)));return m}
+function projectedBenefit(c,i){const R=c.settings.realize/100;let v=0;live(c).forEach(w=>{const x=wfVal(w),r=i<w.start?0:Math.min(1,(i-w.start+1)/2);v+=r*(x.cash+(c.settings.countTime?x.time:0))*R/12});return v}
+
+/* ---------- versions / diffs ---------- */
+function lastVersion(c){return c.versions[c.versions.length-1]}
+function diff(oldSnap,cur){const o=typeof oldSnap==="string"?JSON.parse(oldSnap):oldSnap,ch=[];
+ if(o.fees.oneTime!==cur.fees.oneTime)ch.push(["Fees","One-time fee",money(o.fees.oneTime),money(cur.fees.oneTime)]);
+ if(o.fees.perAuto!==cur.fees.perAuto)ch.push(["Fees","Monthly per automation",money(o.fees.perAuto),money(cur.fees.perAuto)]);
+ if(o.settings.realize!==cur.settings.realize)ch.push(["Plan","Value realized",o.settings.realize+"%",cur.settings.realize+"%"]);
+ const om={};o.workflows.forEach(w=>om[w.id]=w);
+ cur.workflows.forEach(w=>{const ow=om[w.id];if(!ow){ch.push([w.name,"Workflow added","—","added"]);return}
+  if(ow.inScope!==w.inScope)ch.push([w.name,"In scope",ow.inScope?"yes":"no",w.inScope?"yes":"no"]);
+  if(ow.start!==w.start)ch.push([w.name,"Go-live month",ow.start,w.start]);
+  if(ow.billable!==w.billable)ch.push([w.name,"Billed automation",ow.billable?"yes":"no",w.billable?"yes":"no"]);
+  if(+ow.tool!==+w.tool)ch.push([w.name,"Client tools a month",money(ow.tool),money(w.tool)]);
+  if(ow.status!==w.status)ch.push([w.name,"Status",ow.status,w.status]);
+  if(JSON.stringify(ow.steps)!==JSON.stringify(w.steps))ch.push([w.name,"How it works","edited","edited"]);
+  if(ow.head!==w.head)ch.push([w.name,"Story","edited","edited"]);
+  const oi={};ow.inputs.forEach(x=>oi[x.k]=x);w.inputs.forEach(x=>{if(!oi[x.k])ch.push([w.name,x.label,"—",x.v]);else if(+oi[x.k].v!==+x.v)ch.push([w.name,x.label,fmtIn(oi[x.k]),fmtIn(x)])});
+  delete om[w.id]});
+ Object.values(om).forEach(w=>ch.push([w.name,"Workflow removed","present","removed"]));
+ return ch}
+const curSnap=c=>({workflows:c.workflows,fees:c.fees,settings:c.settings});
+const fmtIn=x=>x.unit==="$"?money(x.v):x.unit==="%"?x.v+"%":x.unit==="min"?x.v+" min":x.unit==="h"?x.v+" h":x.v;
+
+/* ---------- routing ---------- */
+function route(){const h=location.hash.replace(/^#\/?/,"").split("/");if(h[0]==="c"&&client(h[1]))return{c:client(h[1]),view:h[2]||"overview",wid:h[3]};return{view:"portfolio"}}
+window.addEventListener("hashchange",()=>{stopRun();UI.editing=null;render();window.scrollTo(0,0)});
+function go(h){location.hash=h}
+
+/* ---------- render ---------- */
+function render(){const r=route(),y=window.scrollY;renderNav(r);renderTop(r);
+ const p=$("#page");
+ if(r.view==="portfolio")p.innerHTML=portfolio();
+ else if(r.view==="overview")p.innerHTML=banner(r.c)+(r.c.mode==="pitch"?overviewPitch(r.c):overviewEng(r.c));
+ else if(r.view==="w"){const w=r.c.workflows.find(x=>x.id===r.wid);p.innerHTML=w?banner(r.c)+workflow(r.c,w):"<p class=empty>Workflow not found.</p>"}
+ else if(r.view==="plan")p.innerHTML=banner(r.c)+plan(r.c);
+ else if(r.view==="items")p.innerHTML=items(r.c);
+ bind(r);window.scrollTo(0,y)}
+
+function renderNav(r){let h=`<div class="brand"><b>Client Mind</b><span>LBC · sample data</span></div>
+ <a class="nl ${r.view==="portfolio"?"on":""}" href="#/">All clients</a>`;
+ if(r.c){const c=r.c;h+=`<div class="nh">${esc(c.name)}</div>
+  <a class="nl ${r.view==="overview"?"on":""}" href="#/c/${c.id}">Overview<small>${c.mode==="pitch"?"Pitch dashboard":"Engagement dashboard"}</small></a>
+  <div class="nh">Workflows</div>`+c.workflows.map(w=>`<a class="nl ${r.wid===w.id?"on":""}" href="#/c/${c.id}/w/${w.id}">${esc(w.name)}<small>${c.mode==="pitch"?esc(w.status):esc(w.phase)}${w.inScope?"":" · out of scope"}</small></a>`).join("")+
+  `<button class="nl internal" data-act="addwf" style="color:var(--ink2)">+ Add workflow</button>
+  <div class="nh internal">Engagement</div>
+  <a class="nl internal ${r.view==="plan"?"on":""}" href="#/c/${c.id}/plan">Plan and changes<small>v${lastVersion(c)?lastVersion(c).v:0} · ${c.log.length} entries</small></a>
+  <a class="nl internal ${r.view==="items"?"on":""}" href="#/c/${c.id}/items">Open items<small>${c.items.filter(i=>!i.done).length} open · ${c.items.filter(i=>!i.done&&i.verify).length} to verify</small></a>`}
+ else{h+=`<div class="nh">Clients</div>`+S.clients.map(c=>`<a class="nl" href="#/c/${c.id}">${esc(c.name)}<small>${esc(c.stage)}</small></a>`).join("")}
+ h+=`<div class="foot"><button class="nl" data-act="reset" style="color:var(--ink3);font-size:12px">Reset sample data</button></div>`;
+ $("#nav").innerHTML=h}
+
+function renderTop(r){let h;
+ if(!r.c)h=`<div class="crumb">All clients</div><span class="sp"></span><button class="primary ctl" data-act="newclient">New client</button>`;
+ else{const c=r.c;h=`<div class="crumb"><a href="#/" class="ctl">All clients</a><span class="ctl"> / </span>${esc(c.name)}</div><span class="sp"></span>
+  <span class="ctl" style="display:flex;gap:8px;align-items:center"><select data-f="stage" aria-label="Stage">${STAGES.map(s=>`<option ${s===c.stage?"selected":""}>${s}</option>`).join("")}</select>
+  <select data-f="health" aria-label="Health">${["On track","At risk","Off track"].map(s=>`<option ${s===c.health?"selected":""}>${s}</option>`).join("")}</select></span>
+  <div class="modebar ctl"><button data-mode="pitch" class="${c.mode==="pitch"?"on":""}">Pitch</button><button data-mode="engagement" class="${c.mode==="engagement"?"on":""}">Engagement</button></div>
+  <button class="ctl" data-act="present">Present</button><button class="exitp" data-act="present">Exit presentation</button>`}
+ $("#top").innerHTML=h}
+
+const healthPill=h=>`<span class="pill ${h==="On track"?"teal":h==="At risk"?"amber":"red"}">${esc(h)}</span>`;
+const phasePill=p=>`<span class="pill ${p==="Live"?"teal":p==="Build"||p==="Pilot"?"amber":"out"}">${esc(p)}</span>`;
+
+function banner(c){const v=lastVersion(c);if(!v)return"";const ch=diff(v.snap,curSnap(c));if(!ch.length)return"";
+ return`<div class="banner internal"><span>${ch.length} change${ch.length>1?"s":""} since v${v.v} (${fmtDate(v.d)}), not saved as a plan version yet.</span><span class="sp"></span><button data-go="#/c/${c.id}/plan">Review</button><button class="primary" data-act="saveversion">Save as v${v.v+1}</button></div>`}
+
+/* ---------- portfolio ---------- */
+function portfolio(){const cs=S.clients;const counts=STAGES.map(s=>cs.filter(c=>c.stage===s).length);
+ const mrr=cs.reduce((a,c)=>a+lbcSigned(c),0),pitch=cs.filter(c=>["Prospect","Pitching","Proposal sent"].includes(c.stage));
+ const prop=pitch.reduce((a,c)=>a+summary(c).lbcMonthly,0),risk=cs.filter(c=>c.health!=="On track").length;
+ let h=`<div class="eyebrow">LBC client portfolio · ${fmtDate(TODAY)}</div>
+ <p class="claim">${cs.filter(c=>ENGAGED.includes(c.stage)).length} engagements running, worth <span class="hl">${money(mrr)} a month</span> to LBC, and ${pitch.length} in the pitch stage that would add ${money(prop)} a month.${risk?` ${risk} need${risk>1?"":"s"} attention.`:""}</p>
+ <div class="stagebar">${STAGES.map((s,i)=>`<div><b>${counts[i]}</b>${s}</div>`).join("")}</div>
+ <div class="sec"><table><thead><tr><th>Client</th><th>Stage</th><th>Health</th><th>Next step</th><th>Workflows</th><th class="num">Client value, year 1</th><th class="num">LBC a month</th><th>Owner</th><th>Updated</th></tr></thead><tbody>`;
+ cs.forEach(c=>{const s=summary(c),last=c.log.length?c.log[c.log.length-1].d:"";const lw=c.workflows.filter(w=>w.phase==="Live").length,mw=live(c).length;
+  h+=`<tr class="click" data-go="#/c/${c.id}"><td><b style="font-weight:500">${esc(c.name)}</b><div class="tag">${esc(c.industry)} · ${esc(c.location)}</div></td><td>${esc(c.stage)}</td><td>${healthPill(c.health)}</td><td style="max-width:240px">${esc(c.next)}</td>
+  <td>${mw} in plan${lw?`<div class="tag">${lw} live</div>`:""}</td><td class="num">${money(s.y1)}<div class="tag">${c.settings.countTime?"incl. freed time":"cash only"}</div></td>
+  <td class="num">${ENGAGED.includes(c.stage)?money(lbcSigned(c)):`<span style="color:var(--ink3)">${money(s.lbcMonthly)} proposed</span>`}</td><td>${esc(c.owner)}</td><td class="tag">${last?fmtDate(last):""}</td></tr>`});
+ h+=`</tbody></table></div>
+ <div class="sec"><div class="sh">Recent activity across clients</div>`+
+ cs.flatMap(c=>c.log.map(l=>Object.assign({c},l))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8).map(l=>`<div class="timeline-item"><span class="tag">${fmtDate(l.d)}</span><span><a href="#/c/${l.c.id}" style="color:var(--ink)">${esc(l.c.name)}</a></span><span>${esc(l.text)} <span class="tag">· ${esc(l.who)}</span></span></div>`).join("")+`</div>`;
+ return h}
+
+/* ---------- client overview: pitch ---------- */
+function overviewPitch(c){const s=summary(c),L=live(c);
+ let h=`<div class="eyebrow">Prepared for ${esc(c.name)} · ${esc(c.location)} · ${esc(c.software)}</div>
+ <p class="claim">Across ${L.length} workflows, AI could bring ${esc(c.name)} about <span class="hl">${money(s.cash)} a year in new revenue</span> and free up about <span class="hl">${money(s.time)}</span> worth of staff time${L[0]?`, starting with ${esc(L.slice().sort((a,b)=>a.start-b.start)[0].name.toLowerCase())}`:""}.</p>
+ <div class="kpis"><div><div class="k">Year-one net to you</div><div class="kv big">${money(s.y1)}</div></div><div><div class="k">3-year NPV</div><div class="kv">${money(s.npv)}</div></div><div><div class="k">IRR, 3 years</div><div class="kv">${irrText(s.irr)}</div></div><div><div class="k">Payback</div><div class="kv">${s.pb===null?"over 3 years":s.pb+(s.pb===1?" month":" months")}</div></div><div><div class="k">Investment</div><div class="kv">${money(c.fees.oneTime)}<span class="note"> + ${money(s.lbcMonthly+s.tools)}/mo</span></div></div></div>
+ <div class="note" style="margin-top:6px">${c.settings.countTime?"Counts freed staff time as money.":"Cash only: new revenue minus tools and LBC fees. Freed staff time isn't counted."} Each workflow ramps up over two months from its go-live month.</div>
+ <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px;color:var(--ink2)">
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-s="countTime" ${c.settings.countTime?"checked":""}> Count freed time as money</label>
+  <label style="display:flex;gap:6px;align-items:center">Value realized <input type="range" min="20" max="100" step="5" value="${c.settings.realize}" data-s="realize"> <span class="mono">${c.settings.realize}%</span></label>
+  <label style="display:flex;gap:6px;align-items:center">Discount rate <input type="range" min="0" max="25" step="1" value="${c.settings.disc}" data-s="disc"> <span class="mono">${c.settings.disc}%</span></label>
+  <span class="internal" style="display:flex;gap:6px;align-items:center">LBC fees <input type="number" data-fee="oneTime" value="${c.fees.oneTime}" aria-label="One-time fee"> one-time, <input type="number" data-fee="perAuto" value="${c.fees.perAuto}" aria-label="Monthly per automation"> a month per automation</span></div>`;
+ const mx=Math.max(1,...c.workflows.map(w=>{const x=wfVal(w);return x.cash+x.time}))*c.settings.realize/100;
+ h+=`<div class="sec"><div class="sh">Value by workflow, a year once live<span class="sp"></span><span class="tag"><span style="display:inline-block;width:12px;height:8px;background:var(--teal);border-radius:2px"></span> New revenue &nbsp; <span style="display:inline-block;width:12px;height:8px;background:var(--teal-l);border-radius:2px"></span> Freed time</span></div>`+
+ c.workflows.map(w=>{const x=wfVal(w),R=c.settings.realize/100,ok=w.status!=="Not explored";return`<div class="row"><input type="checkbox" data-scope="${w.id}" ${w.inScope?"checked":""} ${ok?"":"disabled"} aria-label="Include ${esc(w.name)}">
+  <button class="link" data-go="#/c/${c.id}/w/${w.id}" style="width:220px;text-align:left">${esc(w.name)}</button><span class="tag" style="width:80px">${esc(w.status)}</span>
+  <div class="bar" style="flex:1;${w.inScope?"":"opacity:.3"}">${ok?`<div style="width:${x.cash*R/mx*100}%;background:var(--teal)"></div><div style="width:${x.time*R/mx*100}%;background:var(--teal-l)"></div>`:`<span class="tag">Not explored yet</span>`}</div>
+  <span class="num" style="width:80px">${ok?money((x.cash+x.time)*R):"—"}</span></div>`}).join("")+`</div>`;
+ h+=`<div class="sec"><div class="sh">Roadmap, months 1 to 12</div>${roadmap(c)}</div>`;
+ h+=`<div class="sec"><div class="sh">What we've learned about your business</div>`+c.facts.map((f,i)=>`<div class="row" style="justify-content:space-between"><span>${esc(f[0])}</span><span style="display:flex;gap:10px;align-items:center"><span class="tag">${esc(f[1])}</span><button class="ghost internal" data-delfact="${i}" aria-label="Remove fact" style="padding:2px 6px">×</button></span></div>`).join("")+
+ `<div class="internal" style="display:flex;gap:8px;margin-top:10px"><input id="factText" placeholder="Something you learned about them" style="flex:1"><select id="factSrc"><option>Website</option><option>Reviews</option><option>Discovery</option><option>Public records</option><option>To confirm</option></select><button data-act="addfact">Add</button></div><div id="factErr" class="err"></div></div>`;
+ return h}
+
+function roadmap(c){const L=live(c).slice().sort((a,b)=>a.start-b.start);if(!L.length)return`<div class="empty">Nothing in scope yet.</div>`;
+ let h=L.map(w=>`<div style="display:grid;grid-template-columns:230px minmax(0,1fr);height:26px;align-items:center;border-bottom:1px solid var(--line)"><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.name)}</div><div style="position:relative;height:26px;border-left:1px solid var(--line)">
+ <div style="position:absolute;top:8px;height:10px;left:${Math.max(0,(w.start-2))/12*100}%;width:${(w.start>1?2:1)/12*100}%;border:1.5px solid var(--teal);border-radius:2px"></div>
+ ${w.start<=12?`<div style="position:absolute;top:12px;height:2px;left:${w.start/12*100}%;right:0;background:var(--teal)"></div>`:""}</div></div>`).join("");
+ h+=`<div style="display:grid;grid-template-columns:230px minmax(0,1fr)"><div class="tag" style="padding-top:4px">Outline: LBC setup · line: live</div><div style="position:relative;height:20px">${[0,3,6,9,11].map(i=>`<span class="tag" style="position:absolute;left:${i/12*100}%;top:4px">${monthLabel(c.settings.start,i)}</span>`).join("")}</div></div>`;
+ return h}
+
+/* ---------- client overview: engagement ---------- */
+function overviewEng(c){const s=summary(c),meas=measuredMonths(c),open=c.items.filter(i=>!i.done);
+ const months=[...Array(12)].map((_,i)=>({k:monthKey(c.settings.start,i),l:monthLabel(c.settings.start,i),p:projectedBenefit(c,i+1)}));
+ const measTot=Object.values(meas).reduce((a,b)=>a+b,0),projToDate=months.filter(m=>meas[m.k]!==undefined).reduce((a,m)=>a+m.p,0);
+ const liveN=c.workflows.filter(w=>w.phase==="Live").length;
+ let h=`<div class="eyebrow">${esc(c.name)} · engagement since ${monthLabel(c.settings.start,0)} · owner ${esc(c.owner)}</div>
+ <p class="claim">${liveN} of ${live(c).length} workflows live. ${measTot?`Measured value so far is <span class="hl">${money(measTot)}</span> against ${money(projToDate)} projected for the same months.`:"Nothing measured yet; baselines come first."} ${healthPill(c.health)}</p>
+ <div class="kpis"><div><div class="k">Measured value to date</div><div class="kv big">${money(measTot)}</div></div><div><div class="k">Projected, same months</div><div class="kv">${money(projToDate)}</div></div><div><div class="k">LBC a month, signed</div><div class="kv">${money(lbcSigned(c))}</div></div><div><div class="k">Open items</div><div class="kv">${open.length}<span class="note"> · ${open.filter(i=>i.verify).length} to verify</span></div></div></div>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:14px"><span class="k">Next step</span><input data-f="next" value="${esc(c.next)}" style="flex:1"></div>`;
+ h+=`<div class="sec"><div class="sh">Value per month: projected vs measured<span class="sp"></span><span class="tag"><span style="display:inline-block;width:14px;border-top:2px dashed var(--teal);vertical-align:middle"></span> Projected &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--ink);border-radius:2px;vertical-align:middle"></span> Measured</span></div>${chart(months,meas)}</div>`;
+ h+=`<div class="sec"><div class="sh">Workflows</div><table><thead><tr><th>Workflow</th><th>Phase</th><th>Go-live</th><th>Key metric</th><th>Progress to target</th><th class="num">Projected / mo</th></tr></thead><tbody>`+
+ c.workflows.map(w=>{const m=w.metrics[0],x=wfVal(w),R=c.settings.realize/100;let prog="<span class='tag'>No metric yet</span>",km="—";
+  if(m){const ks=Object.keys(m.act).sort(),lat=ks.length?m.act[ks[ks.length-1]]:null;km=`${esc(m.name)}<div class="tag">baseline ${m.base}${m.unit} → target ${m.target}${m.unit}${lat!==null?` · latest ${lat}${m.unit}`:""}</div>`;
+   if(lat!==null){const p=Math.max(0,Math.min(1,(lat-m.base)/(m.target-m.base)));prog=`<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="width:${p*100}%;height:8px;background:var(--teal)"></div></div><span class="mono" style="font-size:12px">${Math.round(p*100)}%</span></div>`}else prog="<span class='tag'>Baseline captured</span>"}
+  return`<tr class="click" data-go="#/c/${c.id}/w/${w.id}"><td>${esc(w.name)}${w.inScope?"":` <span class="tag">out of scope</span>`}</td><td>${phasePill(w.phase)}</td><td class="tag">${w.start?monthLabel(c.settings.start,w.start-1):"—"}</td><td>${km}</td><td style="min-width:160px">${prog}</td><td class="num">${w.inScope&&w.status!=="Not explored"?money((x.cash+(c.settings.countTime?x.time:0))*R/12):"—"}</td></tr>`}).join("")+`</tbody></table></div>`;
+ h+=`<div class="sec grid2"><div><div class="sh">Open items<span class="sp"></span><button class="link" data-go="#/c/${c.id}/items">All items</button></div>${open.slice(0,6).map(i=>`<div class="row" style="font-size:13px">${esc(i.text)}${i.verify?`<span class="verify">VERIFY</span>`:""}</div>`).join("")||`<div class="empty">Nothing open.</div>`}</div>
+ <div><div class="sh">Recent changes<span class="sp"></span><button class="link" data-go="#/c/${c.id}/plan">Plan and changes</button></div>${c.log.slice(-6).reverse().map(l=>`<div class="row" style="font-size:13px;align-items:flex-start"><span class="tag" style="width:90px;flex:none">${fmtDate(l.d)}</span><span>${esc(l.text)}</span></div>`).join("")}</div></div>`;
+ return h}
+
+function chart(months,meas){const W=900,H=200,pl=50,pb=26,pt=10,mx=Math.max(1,...months.map(m=>Math.max(m.p,meas[m.k]||0)))*1.15;
+ const x=i=>pl+(i+0.5)*(W-pl-10)/12,y=v=>H-pb-(v/mx)*(H-pb-pt),bw=(W-pl-10)/12*0.45;
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Projected versus measured value per month">`;
+ [0,.5,1].forEach(t=>{const v=mx/1.15*t;s+=`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#e7e5df"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8a8984" font-family="ui-monospace,Menlo,monospace">${money(v)}</text>`});
+ months.forEach((m,i)=>{if(meas[m.k]!==undefined)s+=`<rect x="${x(i)-bw/2}" y="${y(meas[m.k])}" width="${bw}" height="${H-pb-y(meas[m.k])}" fill="#1f1f1d" rx="2"/>`;
+  s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#8a8984">${m.l}</text>`});
+ s+=`<polyline fill="none" stroke="#1D9E75" stroke-width="2" stroke-dasharray="5 4" points="${months.map((m,i)=>x(i)+","+y(m.p)).join(" ")}"/>`;
+ return s+`</svg>`}
+
+/* ---------- workflow page ---------- */
+function workflow(c,w){const x=wfVal(w),R=c.settings.realize/100,ed=UI.editing===w.id,eng=c.mode==="engagement";
+ let h=`<div class="eyebrow">${esc(c.name)} · ${esc(w.name)}</div>`;
+ if(ed){h+=`<div class="ed-list"><div class="field"><label>Name</label><input id="edName" value="${esc(w.name)}"></div><div class="field"><label>Story, in the client's words</label><textarea id="edHead">${esc(w.head)}</textarea></div>
+  <div class="grid2"><div class="field"><label>Today, one per line</label><textarea id="edToday">${esc(w.today.join("\n"))}</textarea></div><div class="field"><label>With AI, one per line</label><textarea id="edAi">${esc(w.ai.join("\n"))}</textarea></div></div>
+  <div class="field"><label>How it works: step | how we get it, one per line</label><textarea id="edSteps">${esc(w.steps.map(s=>s.join(" | ")).join("\n"))}</textarea></div>
+  <div class="field"><label>Safeguards, one per line</label><textarea id="edSafe">${esc(w.safe.join("\n"))}</textarea></div>
+  <div style="display:flex;gap:8px"><button class="primary" data-act="saveedit">Save changes</button><button data-act="canceledit">Cancel</button><span class="sp"></span><button data-act="delwf" style="color:var(--red-t)">Remove workflow</button></div></div>`;return h}
+ h+=`<p class="claim">${esc(w.head)}</p>
+ <div class="internal" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink2);margin-bottom:6px">
+  <label>Status <select data-w="status">${STATUSES.map(s=>`<option ${s===w.status?"selected":""}>${s}</option>`).join("")}</select></label>
+  <label>Phase <select data-w="phase">${PHASES.map(s=>`<option ${s===w.phase?"selected":""}>${s}</option>`).join("")}</select></label>
+  <label>Go-live month <input type="number" min="0" max="36" data-w="start" value="${w.start}" style="width:64px"></label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-w="inScope" ${w.inScope?"checked":""}> In scope</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-w="billable" ${w.billable?"checked":""}> Billed as an LBC automation</label>
+  <span class="sp"></span><button data-act="edit">Edit story and steps</button></div>`;
+ if(w.flow&&FLOWS[w.flow])h+=`<div class="sec">${race(FLOWS[w.flow])}</div>`;
+ if(w.today.length||w.ai.length)h+=`<div class="sec grid2"><div><div class="sh">Today</div>${w.today.map(t=>`<div class="row" style="color:var(--ink2)">${esc(t)}</div>`).join("")}</div><div><div class="sh">With AI</div>${w.ai.map(t=>`<div class="row">${esc(t)}</div>`).join("")}</div></div>`;
+ if(w.steps.length)h+=`<div class="sec"><div class="sh">How it works, and how we get it</div>${w.steps.map(s=>`<div class="row" style="justify-content:space-between"><span>${esc(s[0])}</span><span class="tag">${esc(s[1]||"")}</span></div>`).join("")}</div>`;
+ if(w.status!=="Not explored"){const tot=x.cash+x.time;
+  h+=`<div class="sec"><div class="sh">Value, a year once live, at ${c.settings.realize}% realized</div><div class="kpis"><div><div class="k">New revenue</div><div class="kv">${money(x.cash*R)}</div></div><div><div class="k">Freed time</div><div class="kv">${money(x.time*R)}</div></div><div><div class="k">Client tools a month</div><div class="kv">${money(w.tool)}</div></div><div><div class="k">LBC a month</div><div class="kv">${w.billable?money(c.fees.perAuto):"$0"}</div></div></div>
+  <div style="margin-top:12px">${x.lines.map(l=>`<div class="row"><span style="flex:1">${esc(l.label)}</span><span class="tag">${l.type==="cash"?"new revenue":"freed time"}</span><span class="num" style="width:80px">${money(l.amt*R)}</span></div>`).join("")}</div></div>
+  <div class="sec"><div class="sh">Assumptions<span class="sp"></span><span class="tag">Change any number; the whole plan recalculates</span></div><div class="grid3">`+
+  w.inputs.map((p,i)=>`<div><label class="k" style="display:block">${esc(p.label)}${p.verify?`<span class="verify">${eng?"VERIFY":"TO CONFIRM"}</span>`:""}</label><div style="display:flex;align-items:center;gap:6px;margin:4px 0 2px">${p.unit==="$"?"<span class=mono>$</span>":""}<input type="number" step="any" data-in="${i}" value="${p.v}">${p.unit==="%"?"<span class=mono>%</span>":p.unit==="min"?"<span class=tag>min</span>":p.unit==="h"?"<span class=tag>hours</span>":""}</div><div class="tag" style="white-space:normal">${esc(p.src)}</div></div>`).join("")+
+  `<div class="internal"><label class="k" style="display:block">Client tools a month</label><div style="display:flex;align-items:center;gap:6px;margin:4px 0 2px"><span class=mono>$</span><input type="number" data-w="tool" value="${w.tool}"></div><div class="tag">Client-owned subscriptions</div></div></div></div>`}
+ if(w.safe.length)h+=`<div class="sec"><div class="sh">Safeguards</div>${w.safe.map(t=>`<div style="padding:3px 0"><span style="color:var(--teal)">·</span> ${esc(t)}</div>`).join("")}</div>`;
+ const wi=c.items.filter(i=>i.wf===w.id);
+ h+=`<div class="sec internal"><div class="sh">Metrics: baseline, target and measured<span class="sp"></span><button data-act="addmetric">Add metric</button></div>${metrics(c,w)}
+  <div style="margin-top:14px"><div class="sh">Measured value by month</div><div style="display:flex;gap:14px;flex-wrap:wrap">${[...Array(12)].map((_,i)=>{const k=monthKey(c.settings.start,i);return`<label style="font-size:12px;color:var(--ink2)">${monthLabel(c.settings.start,i)}<br><input type="number" data-meas="${k}" value="${w.measured[k]??""}" placeholder="—" style="width:84px"></label>`}).join("")}</div></div>
+  <div style="margin-top:14px"><div class="sh">Internal notes</div><textarea data-w="notes" placeholder="Anything the team should know">${esc(w.notes||"")}</textarea></div></div>`;
+ return h}
+
+function metrics(c,w){if(!w.metrics.length)return`<div class="empty">No metrics yet. Add the baseline you'll measure against.</div>`;
+ const ms=[...Array(6)].map((_,i)=>monthKey(c.settings.start,i+Math.max(0,w.start-1)));
+ return`<table><thead><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Target</th>${ms.map(k=>`<th class="num">${monthLabel(k,0)}</th>`).join("")}</tr></thead><tbody>`+
+ w.metrics.map((m,mi)=>`<tr><td>${esc(m.name)}${m.unit?` <span class="tag">${esc(m.unit)}</span>`:""}<div class="tag">${m.better==="down"?"lower is better":"higher is better"}</div></td><td class="num">${m.base}</td><td class="num">${m.target}</td>${ms.map(k=>{const v=m.act[k],good=v!==undefined&&(m.better==="down"?v<=m.target:v>=m.target);return`<td class="num"><input type="number" step="any" data-act-m="${mi}" data-k="${k}" value="${v??""}" placeholder="—" style="width:64px;${good?"border-color:var(--teal);color:var(--teal-t)":""}"></td>`}).join("")}</tr>`).join("")+`</tbody></table>`}
+
+function race(F){const T=layF(F.T),A=layF(F.A),st=F.stamp(T,A),pc=h=>h/F.axis*100;UI.flow={F,T,A,st};
+ const panel=(title,P,id,ai)=>{let L="",R="";P.steps.forEach((s,k)=>{const sty=s[6]?`border:1.5px solid ${ai?"var(--teal)":"var(--gray)"};background:transparent`:`background:${ai?"var(--teal)":"var(--gray)"}`;
+  L+=`<div class="llab"><div class="a">${esc(s[0])}</div><div class="b">${esc(s[1])}${s[2]?" · "+esc(s[2]):""}</div></div>`;
+  R+=`<div class="lane">`+(s[5]>0?`<div class="wh" style="left:${pc(s.ws)}%;width:${pc(s.s-s.ws)}%"></div>`:"")+(s.same?`<div class="wv" style="left:${pc(s.ws)}%"></div>`:"")+
+  `<div class="blk" data-s="${s.s}" style="left:${pc(s.s)}%;width:max(5px,${pc(s.e-s.s)}%);${sty}"></div><div class="lmin" style="left:calc(${pc(s.e)}% + 8px)">${s[7]||(s[3]<1?Math.round(s[3]*60)+" sec":s[3]+" min")}</div>`+
+  (ai&&k===st.row?`<div id="stamp" style="position:absolute;top:7px;left:calc(${pc(st.row===0?P.end:s.e)}% + ${st.off}px);font-family:var(--serif);font-size:15px;visibility:hidden;white-space:nowrap">${esc(st.text)}</div>`:"")+`</div>`});
+  return`<div style="font-size:13px;font-weight:500;margin:12px 0 2px">${esc(title)}</div><div style="display:grid;grid-template-columns:300px minmax(0,1fr)"><div>${L}</div><div style="position:relative;border-left:1px solid var(--line)">${R}<div class="ph" id="${id}"></div></div></div>`};
+ return`<div class="sh">The same work, side by side<span class="sp"></span><span class="mono" id="clock" style="font-size:13px">${F.clock(0)}</span><button class="primary" data-act="run">${esc(F.run)}</button><button class="ghost" data-act="runreset">Reset</button></div>`+
+ panel(F.todayTitle,T,"ph1",false)+panel(F.aiTitle,A,"ph2",true)+
+ `<div style="display:grid;grid-template-columns:300px minmax(0,1fr)"><div class="tag" style="padding-top:4px">Solid: work · dashed: waiting · outline: LBC-built or review step</div><div style="position:relative;height:20px">${F.ticks.map((t,i)=>`<span class="tag mono" style="position:absolute;top:4px;left:${pc(t[0])}%;transform:translateX(${i===F.ticks.length-1?"-100%":i?"-50%":"0"})">${esc(t[1])}</span>`).join("")}</div></div>`}
+function layF(src){const steps=clone(src),th={};let end=0;steps.forEach((s,k)=>{const pe=th[s[4]]??0;s.ws=pe;s.s=pe+s[5];s.e=s.s+s[3]/60;s.same=k>0&&steps[k-1][4]===s[4];th[s[4]]=s.e;end=Math.max(end,s.e)});return{steps,th,end}}
+function stopRun(){if(UI.timer){clearInterval(UI.timer);UI.timer=null}}
+function runFlow(){stopRun();render();const{F,T,A,st}=UI.flow,pc=h=>h/F.axis*100;document.querySelectorAll(".blk").forEach(b=>b.style.opacity=.25);["ph1","ph2"].forEach(i=>document.getElementById(i).style.visibility="visible");
+ const t0=performance.now(),dur=8000,lim=Math.min(T.end*1.03,F.axis);UI.timer=setInterval(()=>{const f=Math.min((performance.now()-t0)/dur,1),x=f*lim;
+  ["ph1","ph2"].forEach(i=>{const e=document.getElementById(i);if(e)e.style.left=pc(x)+"%"});const ck=document.getElementById("clock");if(ck)ck.textContent=F.clock(Math.min(x,T.end));
+  document.querySelectorAll(".blk").forEach(b=>{if(+b.dataset.s<=x)b.style.opacity=1});const sp=document.getElementById("stamp");if(sp&&x>=st.at)sp.style.visibility="visible";if(f>=1)stopRun()},40)}
+
+/* ---------- plan & changes ---------- */
+function plan(c){const v=lastVersion(c),ch=v?diff(v.snap,curSnap(c)):[],s=summary(c);
+ let h=`<div class="eyebrow">${esc(c.name)} · plan and changes</div><p class="claim">The plan is on <span class="hl">v${v?v.v:0}</span>${ch.length?`, with ${ch.length} unsaved change${ch.length>1?"s":""}`:", with no unsaved changes"}. Year-one net to the client is ${money(s.y1)} now.</p>`;
+ h+=`<div class="sec"><div class="sh">Changes since v${v?v.v:0}<span class="sp"></span>${ch.length?`<button class="primary" data-act="saveversion">Save as v${(v?v.v:0)+1}</button>`:""}</div>${changeTable(ch)}</div>`;
+ h+=`<div class="sec"><div class="sh">Plan versions</div><table><thead><tr><th>Version</th><th>Date</th><th>By</th><th>Note</th><th class="num">Year-one net</th><th class="num">3-year NPV</th><th></th></tr></thead><tbody>`+
+ c.versions.slice().reverse().map((ver,ri)=>{const tmp=Object.assign(clone(c),JSON.parse(ver.snap)),ss=summary(tmp),i=c.versions.length-1-ri;return`<tr><td class="mono">v${ver.v}</td><td class="tag">${fmtDate(ver.d)}</td><td>${esc(ver.who)}</td><td>${esc(ver.note)}</td><td class="num">${money(ss.y1)}</td><td class="num">${money(ss.npv)}</td><td>${i>0?`<button class="link" data-cmp="${i}">Compare with v${c.versions[i-1].v}</button>`:""}</td></tr>`}).join("")+`</tbody></table><div id="cmp"></div></div>`;
+ h+=`<div class="sec"><div class="sh">Change log</div><div style="display:flex;gap:8px;margin-bottom:10px"><input id="logText" placeholder="Add a note, decision or milestone" style="flex:1"><select id="logKind"><option value="note">Note</option><option value="milestone">Milestone</option><option value="decision">Decision</option></select><button data-act="addlog">Add</button></div><div id="logErr" class="err"></div>`+
+ c.log.slice().reverse().map(l=>`<div class="timeline-item"><span class="tag">${fmtDate(l.d)}</span><span><span class="pill ${l.kind==="version"?"teal":l.kind==="status"?"amber":"out"}">${esc(l.kind)}</span></span><span>${esc(l.text)} <span class="tag">· ${esc(l.who)}</span></span></div>`).join("")+`</div>`;
+ return h}
+function changeTable(ch){if(!ch.length)return`<div class="empty">No changes since the last version.</div>`;return`<table><thead><tr><th>Workflow</th><th>What</th><th>Was</th><th>Now</th></tr></thead><tbody>${ch.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="mono" style="color:var(--ink3)">${esc(r[2])}</td><td class="mono">${esc(r[3])}</td></tr>`).join("")}</tbody></table>`}
+
+/* ---------- open items ---------- */
+function items(c){const wn=id=>{const w=c.workflows.find(x=>x.id===id);return w?w.name:"Whole engagement"};
+ const row=i=>`<div class="row" style="align-items:flex-start"><input type="checkbox" data-item="${i.id}" ${i.done?"checked":""} style="margin-top:3px" aria-label="Done"><div style="flex:1"><div style="${i.done?"color:var(--ink3);text-decoration:line-through":""}">${esc(i.text)}${i.verify?`<span class="verify">VERIFY</span>`:""}</div><div class="tag">${esc(wn(i.wf))}</div>
+  <input data-ans="${i.id}" value="${esc(i.answer)}" placeholder="Answer or decision" style="width:100%;margin-top:6px;font-size:13px"></div></div>`;
+ return`<div class="eyebrow">${esc(c.name)} · open items</div><p class="claim">${c.items.filter(i=>!i.done).length} open, ${c.items.filter(i=>!i.done&&i.verify).length} of them must be verified before we build or quote.</p>
+ <div style="display:flex;gap:8px;margin:10px 0"><input id="itemText" placeholder="Question to settle" style="flex:1"><select id="itemWf"><option value="">Whole engagement</option>${c.workflows.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join("")}</select><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="itemVerify"> Verify</label><button data-act="additem">Add</button></div><div id="itemErr" class="err"></div>
+ <div class="sec"><div class="sh">Open</div>${c.items.filter(i=>!i.done).map(row).join("")||`<div class="empty">Nothing open.</div>`}</div>
+ <div class="sec"><div class="sh">Settled</div>${c.items.filter(i=>i.done).map(row).join("")||`<div class="empty">Nothing settled yet.</div>`}</div>`}
+
+/* ---------- modals ---------- */
+function modal(html){$("#modal").innerHTML=`<div class="modal-bg" data-act="closemodal"><div class="modal">${html}</div></div>`}
+function closeModal(){$("#modal").innerHTML=""}
+function newClientModal(){modal(`<h3>New client</h3><div class="field"><label>Business name</label><input id="ncName" placeholder="Riverside Dental"></div>
+ <div class="field"><label>Start from</label><select id="ncTpl"><option value="vet">Veterinary clinic workflows</option><option value="auto">Auto repair shop workflows</option><option value="acct">Accounting firm workflows</option><option value="blank">Blank</option></select></div>
+ <div class="field"><label>Industry</label><input id="ncInd" placeholder="Dental practice"></div><div class="field"><label>Location</label><input id="ncLoc" placeholder="Columbus, GA"></div>
+ <div id="ncErr" class="err"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button data-act="closemodal">Cancel</button><button class="primary" data-act="createclient">Create client</button></div>`);setTimeout(()=>$("#ncName")?.focus(),0)}
+function addWfModal(c){const opts=[["custom","Blank workflow"]].concat(Object.entries(TPL).flatMap(([k,arr])=>arr.map((t,i)=>[k+":"+i,t.name+" ("+({vet:"vet clinic",auto:"auto shop",acct:"accounting"})[k]+")"])));
+ modal(`<h3>Add workflow</h3><div class="field"><label>Start from</label><select id="awTpl">${opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></div><div class="field"><label>Name (optional)</label><input id="awName" placeholder="Keep the template's name"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button data-act="closemodal">Cancel</button><button class="primary" data-act="createwf">Add workflow</button></div>`)}
+function saveVersionModal(c){const v=lastVersion(c),ch=v?diff(v.snap,curSnap(c)):[];
+ modal(`<h3>Save plan version v${(v?v.v:0)+1}</h3><div style="max-height:220px;overflow:auto;margin-bottom:12px">${changeTable(ch)}</div><div class="field"><label>What changed and why</label><textarea id="svNote" placeholder="Baseline came in lower than the client's guess"></textarea><div id="svErr" class="err"></div></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button data-act="closemodal">Cancel</button><button class="primary" data-act="doversion">Save version</button></div>`);setTimeout(()=>$("#svNote")?.focus(),0)}
+function metricModal(){modal(`<h3>Add metric</h3><div class="field"><label>What you'll measure</label><input id="mName" placeholder="Minutes from text to approval"></div><div class="grid3"><div class="field"><label>Baseline</label><input id="mBase" type="number" step="any"></div><div class="field"><label>Target</label><input id="mTarget" type="number" step="any"></div><div class="field"><label>Unit</label><input id="mUnit" placeholder="min, %, h"></div></div>
+ <div class="field"><label>Better when</label><select id="mBetter"><option value="down">Lower</option><option value="up">Higher</option></select></div><div id="mErr" class="err"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button data-act="closemodal">Cancel</button><button class="primary" data-act="domatric">Add metric</button></div>`)}
+
+/* ---------- events ---------- */
+function bind(r){const c=r.c,w=c&&r.wid?c.workflows.find(x=>x.id===r.wid):null;
+ document.querySelectorAll("[data-go]").forEach(e=>e.onclick=ev=>{if(ev.target.closest("input,select,textarea"))return;ev.stopPropagation();go(e.dataset.go)});
+ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{c.mode=b.dataset.mode;save();render()});
+ document.querySelectorAll("[data-f]").forEach(e=>e.onchange=()=>{const f=e.dataset.f,old=c[f];c[f]=e.value;if(f!=="next")log(c,"status",`${f==="stage"?"Stage":"Health"}: ${old} → ${e.value}`);save();render()});
+ document.querySelectorAll("[data-s]").forEach(e=>{const ev=e.type==="range"?"input":"change";e.addEventListener(ev,()=>{const k=e.dataset.s;c.settings[k]=e.type==="checkbox"?e.checked:+e.value;save();render()})});
+ document.querySelectorAll("[data-fee]").forEach(e=>e.onchange=()=>{c.fees[e.dataset.fee]=Math.max(0,+e.value||0);save();render()});
+ document.querySelectorAll("[data-scope]").forEach(e=>e.onchange=()=>{const x=c.workflows.find(y=>y.id===e.dataset.scope);x.inScope=e.checked;save();render()});
+ document.querySelectorAll("[data-delfact]").forEach(e=>e.onclick=()=>{c.facts.splice(+e.dataset.delfact,1);save();render()});
+ if(w){document.querySelectorAll("[data-in]").forEach(e=>e.onchange=()=>{const p=w.inputs[+e.dataset.in];if(e.value===""||isNaN(+e.value)){e.value=p.v;return}p.v=+e.value;save();render()});
+  document.querySelectorAll("[data-w]").forEach(e=>e.onchange=()=>{const k=e.dataset.w,old=w[k];
+   if(e.type==="checkbox")w[k]=e.checked;else if(e.type==="number")w[k]=Math.max(0,+e.value||0);else w[k]=e.value;
+   if(k==="phase")log(c,"status",`${w.name}: ${old} → ${w[k]}`);if(k==="status")log(c,"change",`${w.name}: status ${old} → ${w[k]}`);save();if(k!=="notes")render()});
+  document.querySelectorAll("[data-act-m]").forEach(e=>e.onchange=()=>{const m=w.metrics[+e.dataset.actM];if(e.value==="")delete m.act[e.dataset.k];else m.act[e.dataset.k]=+e.value;save();render()});
+  document.querySelectorAll("[data-meas]").forEach(e=>e.onchange=()=>{if(e.value==="")delete w.measured[e.dataset.meas];else w.measured[e.dataset.meas]=+e.value;save();render()})}
+ if(c){document.querySelectorAll("[data-item]").forEach(e=>e.onchange=()=>{const i=c.items.find(x=>x.id===e.dataset.item);i.done=e.checked;if(i.done)log(c,"decision",`Settled: ${i.text}${i.answer?" → "+i.answer:""}`);save();render()});
+  document.querySelectorAll("[data-ans]").forEach(e=>e.onchange=()=>{c.items.find(x=>x.id===e.dataset.ans).answer=e.value;save()});
+  document.querySelectorAll("[data-cmp]").forEach(e=>e.onclick=()=>{const i=+e.dataset.cmp,a=c.versions[i-1],b=c.versions[i];document.getElementById("cmp").innerHTML=`<div style="margin-top:14px"><div class="sh">v${a.v} → v${b.v}</div>${changeTable(diff(a.snap,JSON.parse(b.snap)))}</div>`})}}
+
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,r=route(),c=r.c,w=c&&r.wid?c.workflows.find(x=>x.id===r.wid):null;
+ if(a==="closemodal"){if(ev.target===b||b.tagName==="BUTTON")closeModal();return}
+ if(a==="reset"){if(confirm("Reset all clients to the sample data? Your edits in this browser will be lost.")){S=seed();save();go("#/");render()}return}
+ if(a==="present"){document.body.classList.toggle("present");return}
+ if(a==="newclient")return newClientModal();
+ if(a==="createclient"){const n=$("#ncName").value.trim();if(!n){$("#ncErr").textContent="Enter the business name.";return}
+  const tpl=$("#ncTpl").value,id=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+uid().slice(0,3);
+  const nc={id,name:n,industry:$("#ncInd").value.trim()||({vet:"Veterinary clinic",auto:"Auto repair shop",acct:"Accounting firm",blank:"Business"})[tpl],location:$("#ncLoc").value.trim()||"(location)",software:"(to confirm)",owner:ME,contact:"",stage:"Prospect",health:"On track",next:"Research the business and book discovery",mode:"pitch",
+   settings:{realize:80,disc:10,countTime:false,start:TODAY.slice(0,7)},fees:{oneTime:500,perAuto:500},workflows:TPL[tpl].map(t=>mkWf(t)),facts:[],items:[],log:[{d:TODAY,who:ME,kind:"status",text:"Client created"}],versions:[]};
+  nc.versions=[{v:1,d:TODAY,who:ME,note:"Starting point from template",snap:JSON.stringify(curSnap(nc))}];
+  S.clients.push(nc);save();closeModal();go("#/c/"+id);return}
+ if(a==="addwf")return addWfModal(c);
+ if(a==="createwf"){const v=$("#awTpl").value;let t=CUSTOM_WF;if(v!=="custom"){const [k,i]=v.split(":");t=TPL[k][+i]}const nw=mkWf(t);const nm=$("#awName").value.trim();if(nm)nw.name=nm;c.workflows.push(nw);log(c,"change",`Added workflow: ${nw.name}`);save();closeModal();go(`#/c/${c.id}/w/${nw.id}`);return}
+ if(a==="saveversion")return saveVersionModal(c);
+ if(a==="doversion"){const note=$("#svNote").value.trim();if(!note){$("#svErr").textContent="Say what changed, so the team can follow the plan's history.";return}
+  const v=(lastVersion(c)?lastVersion(c).v:0)+1;c.versions.push({v,d:TODAY,who:ME,note,snap:JSON.stringify(curSnap(c))});log(c,"version",`Saved v${v}: ${note}`);save();closeModal();render();return}
+ if(a==="addfact"){const t=$("#factText").value.trim();if(!t){$("#factErr").textContent="Write what you learned first.";return}c.facts.push([t,$("#factSrc").value]);save();render();return}
+ if(a==="addlog"){const t=$("#logText").value.trim();if(!t){$("#logErr").textContent="Write the note first.";return}log(c,$("#logKind").value,t);save();render();return}
+ if(a==="additem"){const t=$("#itemText").value.trim();if(!t){$("#itemErr").textContent="Write the question first.";return}c.items.push({id:uid(),text:t,wf:$("#itemWf").value||null,verify:$("#itemVerify").checked,done:false,answer:""});save();render();return}
+ if(a==="edit"){UI.editing=w.id;render();return}
+ if(a==="canceledit"){UI.editing=null;render();return}
+ if(a==="saveedit"){const n=$("#edName").value.trim();if(n)w.name=n;w.head=$("#edHead").value.trim();const lines=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
+  w.today=lines("#edToday");w.ai=lines("#edAi");w.safe=lines("#edSafe");w.steps=lines("#edSteps").map(l=>{const p=l.split("|");return[p[0].trim(),(p[1]||"").trim()]});
+  UI.editing=null;log(c,"change",`Edited story and steps: ${w.name}`);save();render();return}
+ if(a==="delwf"){if(confirm(`Remove "${w.name}" from this client's plan? It stays in older plan versions.`)){c.workflows=c.workflows.filter(x=>x.id!==w.id);log(c,"change",`Removed workflow: ${w.name}`);UI.editing=null;save();go("#/c/"+c.id)}return}
+ if(a==="addmetric")return metricModal();
+ if(a==="domatric"){const n=$("#mName").value.trim(),b=$("#mBase").value,t=$("#mTarget").value;if(!n||b===""||t===""){$("#mErr").textContent="Enter the metric, its baseline and its target.";return}
+  w.metrics.push({name:n,unit:$("#mUnit").value.trim(),base:+b,target:+t,better:$("#mBetter").value,act:{}});log(c,"change",`Added metric to ${w.name}: ${n}`);save();closeModal();render();return}
+ if(a==="run")return runFlow();
+ if(a==="runreset"){stopRun();render();return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#modal").innerHTML)closeModal();else if(document.body.classList.contains("present"))document.body.classList.remove("present")}});
+save();render();
+</script>
+</body>
+</html>

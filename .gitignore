@@ -1,0 +1,8 @@
+node_modules/
+dist/
+client-mind-poc.html
+.env
+.env.*
+.vercel/
+.DS_Store
+supabase/.temp/
