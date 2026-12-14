@@ -42,19 +42,27 @@
   background-image: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 6px);
 }
 
+/* Window-height variants: sticky side columns only when they fit (CO-10); compact Present on short landscape (CO-02). */
+@custom-variant tall (@media (min-height: 1100px));
+@custom-variant midtall (@media (min-height: 820px));
+@custom-variant short (@media (max-height: 500px));
+
 @layer base {
   html { font-size: 15px; }
+  /* Big screens: staff pages get a larger base on 4K (CO-15); Present scales with the screen width so a TV is readable from across the room (CO-04). */
+  @media (min-width: 2200px) { html { font-size: clamp(15px, 0.4vw + 8px, 20px); } }
+  html.is-present { font-size: clamp(15px, 1.15vw, 42px); }
   body { font-feature-settings: "cv11", "ss01"; }
   .num { font-variant-numeric: tabular-nums; }
   ::selection { background: #ec718633; }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-card px-3.5 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-card px-3.5 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-[44px] pointer-coarse:px-4; }
   .btn-primary { @apply border-accent bg-accent text-white hover:bg-accent-hover; }
   .btn-ghost { @apply border-transparent bg-transparent hover:bg-sunken; }
-  .btn-sm { @apply px-2.5 py-1 text-xs; }
-  .field { @apply rounded-lg border border-line-strong bg-card px-2.5 py-1.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20; }
+  .btn-sm { @apply px-2.5 py-1 text-xs pointer-coarse:min-h-[44px]; }
+  .field { @apply rounded-lg border border-line-strong bg-card px-2.5 py-1.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 pointer-coarse:min-h-[44px]; }
   .label { @apply mb-1 block text-xs font-medium text-muted; }
   .card { @apply rounded-2xl border border-line bg-card; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.16em] text-accent; }
@@ -62,7 +70,36 @@
   .th { @apply border-b border-line px-3 py-2 text-left text-xs font-medium text-muted whitespace-nowrap; }
   .td { @apply border-b border-line px-3 py-3 align-top; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
-  .link { @apply text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-accent; }
-  .navlink { @apply flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-accent; }
+  .link { @apply text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3; }
+  .navlink { @apply flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:py-3; }
   .navlink-on { @apply bg-sunken font-medium text-ink; }
+
+  /* Tables marked .rtable become stacked cards below md (CO-06): one row per card, cells in two
+     columns with their label (data-l) above. Cells with .full span the card. Utilities such as
+     `hidden` still win because they sit in a later layer. */
+  @media (max-width: 767.98px) {
+    .rtable, .rtable > tbody { display: block; width: 100%; }
+    .rtable > thead { display: none; }
+    .rtable > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-line); }
+    .rtable > tbody > tr:last-child { border-bottom: 0; }
+    .rtable > tbody > tr > td { display: block; min-width: 0; max-width: none; border: 0; padding: 0; text-align: left !important; }
+    .rtable > tbody > tr > td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 500; color: var(--color-muted); }
+    .rtable > tbody > tr > td.full, .rtable > tbody > tr > td[colspan] { grid-column: 1 / -1; }
+    .rtable > tbody > tr > td.empty-md { display: none; }
+    .rtable > tbody > tr.group-row { padding: 0.5rem 1.25rem; }
+  }
 }
+
+/* Touch screens: 16px fields so iOS doesn't zoom on focus (CO-05), and bigger checkboxes and slider thumbs (CO-07). */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+  input[type=checkbox], input[type=radio] { width: 1.25rem; height: 1.25rem; }
+  input[type=range] { height: 2rem; }
+  input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; }
+}
+
+/* Present: hide the header and slide bar after 3 seconds without input in fullscreen (CO-21). */
+.p-chrome { transition: opacity 0.4s; }
+html.cm-idle .p-chrome { opacity: 0; pointer-events: none; }
+html.cm-idle { cursor: none; }

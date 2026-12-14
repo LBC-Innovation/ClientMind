@@ -1,5 +1,13 @@
 # Client Mind: multi-device change orders
 
+**Status: all 22 implemented on 14 Dec 2026** and checked in the browser pane at 375×812 (touch), 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080 and 3840×2160. Differences from the text below:
+
+- Data tables become cards below `md` using a shared `.rtable` style in `app.css` (labels from `data-l`), not a second template. Plan history's change tables use a short list instead.
+- The Proposal side column sits on the right from 1400px (not 1280). Between `lg` and 1400px its two cards sit side by side under the table.
+- Side columns are sticky only when the window is tall enough: Proposal from 1100px high, workflow from 820px.
+- Touch sizes use exact 44px, because the app's 15px base makes Tailwind's `min-h-11` 41px.
+- Full screen (button and F key) calls the browser's full-screen request; the desktop app's test pane doesn't act on it, so it still needs a check in a normal browser.
+
 Audit of `client-mind-poc.html` (built from `src/`), 12 Dec 2026. Tested in the desktop app's browser pane at 375×812 (mobile emulation with touch), 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080 and 3840×2160, on every route in the brief, the four modals, the undo toast, the timeline race and the Delivery chart. Measurements below are CSS pixels unless noted. Base font is `html { font-size: 15px }`, so `text-xs` = 11.25px and `text-sm` = 13.1px.
 
 ## 1. Summary
